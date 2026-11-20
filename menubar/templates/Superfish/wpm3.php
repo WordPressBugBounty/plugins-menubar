@@ -9,6 +9,8 @@
 	https://superfish.joelbirch.design/
 */
 
+if (!defined ('ABSPATH'))  exit;
+
 global $wpm_html_ssf;
 
 $wrap_ssf = '

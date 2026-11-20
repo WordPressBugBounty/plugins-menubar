@@ -1,5 +1,7 @@
 <?php
 
+if (!defined ('ABSPATH'))  exit;
+
 function wpm_out41 ($node_id, $html, $css)
 {
 	if ($node_id == 0)  return array ('output' => '', 'hilight' => false);

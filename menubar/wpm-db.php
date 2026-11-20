@@ -1,5 +1,7 @@
 <?php
 
+if (!defined ('ABSPATH'))  exit;
+
 $wpm_type_fields = array (
 'Home' 			=> array ('cssclass', 'attributes'),
 'FrontPage' 	=> array ('cssclass', 'attributes'),

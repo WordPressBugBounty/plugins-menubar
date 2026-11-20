@@ -1,5 +1,7 @@
 <?php
 
+if (!defined ('ABSPATH'))  exit;
+
 if ($action == 'editmenu') {
 	$heading = __('Edit Menu', 'menubar');
 	$submit_text = __('Update Menu', 'menubar');

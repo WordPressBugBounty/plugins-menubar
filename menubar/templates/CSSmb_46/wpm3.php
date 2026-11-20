@@ -9,6 +9,8 @@
 	http://www.cssmenubuilder.com/home
 */
 
+if (!defined ('ABSPATH'))  exit;
+
 global $wpm_html_c46;
 
 $wrap_c46 = '

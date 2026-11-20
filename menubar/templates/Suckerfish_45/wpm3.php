@@ -9,6 +9,8 @@
 	http://www.htmldog.com/articles/suckerfish/dropdowns/
 */
 
+if (!defined ('ABSPATH'))  exit;
+
 global $wpm_html_S45;
 global $wpm_features_Suckerfish_45;
 

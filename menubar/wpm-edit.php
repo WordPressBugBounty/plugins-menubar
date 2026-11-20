@@ -1,5 +1,7 @@
 <?php
 
+if (!defined ('ABSPATH'))  exit;
+
 function wpm_item_form ($action, $menuid, $item=null)
 {
 	global $wpm_options;
@@ -106,9 +108,9 @@ if ($action == 'edit') {
 <div class="wrap">
 <h2><?php echo $heading; ?></h2>
 <?php echo $form; ?>
-<input type="hidden" name="action" value="<?php echo $action; ?>" />
-<input type="hidden" name="menuid" value="<?php echo $menuid; ?>" />
-<input type="hidden" name="itemid" value="<?php echo $item->id; ?>" />
+<input type="hidden" name="action" value="<?php echo esc_attr ($action); ?>" />
+<input type="hidden" name="menuid" value="<?php echo esc_attr ($menuid); ?>" />
+<input type="hidden" name="itemid" value="<?php echo esc_attr ($item->id); ?>" />
 <?php wp_nonce_field($nonce_action); ?>
 
 <table class="editform">

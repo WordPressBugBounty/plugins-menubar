@@ -1,3 +1,8 @@
+<?php
+
+if (!defined ('ABSPATH'))  exit;
+
+?>
 
 <script type='text/javascript'>
 jQuery(document).ready(function($) {
@@ -115,10 +120,10 @@ function wpm_print_tree ($menuid, $item_id, $prev_id, $level, $class)
 	$url_delete	= $wpm_options->form_action . 
 		'&amp;action=delete&amp;menuid=' . $menuid . '&amp;itemid=' . $item->id; 
 
-	$up   = $prev_id? "<a href='$url_up' class='edit' title='".__('move up','menubar')."'>
+	$up   = $prev_id? "<a href='" . wp_nonce_url ($url_up, 'swap_' . $prev_id) . "' class='edit' title='".__('move up','menubar')."'>
 				<img src='$url/up.gif' /></a>": "";
 				
-	$down = $next_id? "<a href='$url_down' class='edit' title='".__('move down','menubar')."'>
+	$down = $next_id? "<a href='" . wp_nonce_url ($url_down, 'swap_' . $item->id) . "' class='edit' title='".__('move down','menubar')."'>
 				<img src='$url/down.gif' /></a>": "";
 
 	$image = (!empty ($menu->features['images']) && !empty ($item->imageurl))? 
@@ -264,15 +269,9 @@ function wpm_check_templates ()
 	return 0;
 }
 
-function wpm_get_vars ($vars)
-{
-	foreach ($vars as $var)
-		$GLOBALS[$var] = isset ($_REQUEST[$var])? trim (stripslashes ($_REQUEST[$var])): '';
-}
-
 function wpm_get_fields ()
 {
-	$exclude = array ('_wp_http_referer', '_wpnonce'); 
+	$exclude = array ('_wp_http_referer', '_wpnonce');
 	
 	$fields = new stdClass;
 	foreach ($_POST as $key => $value)
@@ -302,17 +301,19 @@ function wpm_get_fields ()
 	return $fields;
 }
 
-function wpm_check_item ($order, $orderid, $fields)
-{
-}
-
-wpm_get_vars (array ('submit', 'action', 'itemid', 'order', 'orderid', 'menuid', 'menuname', 'template'));
-
-$msg = 0;
+$msg      = 0;
+$submit   = isset ($_REQUEST['submit'])?   trim (stripslashes ($_REQUEST['submit'])): '';
+$action   = isset ($_REQUEST['action'])?   trim (stripslashes ($_REQUEST['action'])): '';
+$itemid   = isset ($_REQUEST['itemid'])?   (int)$_REQUEST['itemid']: 0;
+$order    = isset ($_REQUEST['order'])?    (int)$_REQUEST['order']: 0;
+$orderid  = isset ($_REQUEST['orderid'])?  (int)$_REQUEST['orderid']: 0;
+$menuid   = isset ($_REQUEST['menuid'])?   (int)$_REQUEST['menuid']: 0;
+$menuname = isset ($_REQUEST['menuname'])? trim (stripslashes ($_REQUEST['menuname'])): '';
+$template = isset ($_REQUEST['template'])? trim (stripslashes ($_REQUEST['template'])): '';
 
 switch ($submit)
 {
-case __('Reset Menubar', 'menubar'):  
+case __('Reset Menubar', 'menubar'):
 
 	check_admin_referer ('reset');
 
@@ -321,11 +322,12 @@ case __('Reset Menubar', 'menubar'):
 	$msg = 6; 
 
 break;
-case __('Select Menu', 'menubar'):  
+case __('Select Menu', 'menubar'):
 
 break;
-case __('Delete Menu', 'menubar'):  
+case __('Delete Menu', 'menubar'):
 
+	if (wpm_read_node ($menuid) === null)  break;
 	check_admin_referer ('deletemenu');
 
 	if (wpm_delete_node ($menuid))
@@ -337,7 +339,9 @@ case __('Delete Menu', 'menubar'):
 		$msg = 8; 
 
 break;
-case __('Edit Menu', 'menubar'):  
+case __('Edit Menu', 'menubar'):
+
+	if (wpm_read_node ($menuid) === null)  break;
 
 	$action = 'editmenu';
 	$wpm_menu = wpm_read_node ($menuid);
@@ -346,8 +350,9 @@ case __('Edit Menu', 'menubar'):
 	exit;
 
 break;
-case __('Update Menu', 'menubar'):  
+case __('Update Menu', 'menubar'):
 
+	if (wpm_read_node ($menuid) === null)  break;
 	check_admin_referer ('updatemenu_' . $menuid);
 
 	$wpm_menu = new stdClass;
@@ -403,11 +408,15 @@ switch ($action)
 {
 case 'swap':
 
+	if (wpm_read_node ($itemid) === null)  break;
+	check_admin_referer ('swap_' . $itemid);
+
 	wpm_swap_node ($itemid);
 
 break;
 case 'add':
 
+	if (wpm_read_node ($menuid) === null)  break;
 	check_admin_referer ('add');
 
 	$wpm_item = wpm_get_fields ();
@@ -436,6 +445,7 @@ case 'add':
 break;
 case 'delete':
 
+	if (wpm_read_node ($itemid) === null)  break;
 	check_admin_referer ('delete_' . $itemid);
 
 	if (wpm_delete_node ($itemid))
@@ -446,6 +456,9 @@ case 'delete':
 break;
 case 'edit':
 	
+	if (wpm_read_node ($menuid) === null)  break;
+	if (wpm_read_node ($itemid) === null)  break;
+
 	$item = wpm_read_node ($itemid);
 	include_once ('wpm-edit.php');
 	wpm_item_form ('edit', $menuid, $item);
@@ -455,6 +468,7 @@ case 'edit':
 break;
 case 'update':
 
+	if (wpm_read_node ($itemid) === null)  break;
 	check_admin_referer ('update_' . $itemid);
 
 	$wpm_item = wpm_get_fields ();
@@ -526,12 +540,12 @@ if ($missingtp)  $msg = $missingtp + 14;
 	<?php if ($menuid) {
 		wp_nonce_field ('deletemenu');
 		wpm_menu_dropdown ($menuid); ?>
-		<input type="submit" name="submit" value="<?php _e('Select Menu', 'menubar'); ?>" class="button" /> 
-		<input type="submit" name="submit" value="<?php _e('Edit Menu', 'menubar'); ?>" class="button" /> 
+		<input type="submit" name="submit" value="<?php _e('Select Menu', 'menubar'); ?>" class="button" />
+		<input type="submit" name="submit" value="<?php _e('Edit Menu', 'menubar'); ?>" class="button" />
 		<input type="submit" name="submit" value="<?php _e('Delete Menu', 'menubar'); ?>" class="button delete" />
 	<?php } ?>
 	
-	<input type="submit" name="submit" value="<?php _e('Add New Menu', 'menubar'); ?>" class="button" /> 
+	<input type="submit" name="submit" value="<?php _e('Add New Menu', 'menubar'); ?>" class="button" />
 	</fieldset>
 </form>
 

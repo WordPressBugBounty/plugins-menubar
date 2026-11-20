@@ -9,6 +9,8 @@
 	http://www.solucija.com/
 */
 
+if (!defined ('ABSPATH'))  exit;
+
 global $wpm_html_l46;
 
 $wrap_l46 = '

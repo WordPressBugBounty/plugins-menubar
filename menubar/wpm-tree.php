@@ -1,5 +1,7 @@
 <?php
 
+if (!defined ('ABSPATH'))  exit;
+
 function wpm_init_tree ()
 {
 	global $wpm_tree, $wpm_options;
@@ -58,7 +60,7 @@ function wpm_create_child ($parent_id, $node_values)
 
 	if ($parent_id > 0)	
 		$node = _wpm_link_child ($parent_id, $node);
-	
+
 	return $node;
 }
 

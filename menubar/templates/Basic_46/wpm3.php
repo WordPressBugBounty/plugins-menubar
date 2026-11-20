@@ -4,6 +4,8 @@
 	PHP script for the Basic_46 template
 */
 
+if (!defined ('ABSPATH'))  exit;
+
 global $wpm_html_b46;
 
 $wrap_b46 = '

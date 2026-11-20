@@ -3,11 +3,15 @@
 Plugin Name: Menubar
 Plugin URI: https://dontdream.it/menubar/
 Description: Configurable menus with your choice of menu templates.
-Version: 5.9.4
+Version: 6.0
 Author: Andrea Tarantini
 Author URI: https://dontdream.it/
+License: GPL v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: menubar
 */
+
+if (!defined ('ABSPATH'))  exit;
 
 if (!defined ('MENUBAR_TEMPLATES'))
 	if (file_exists (WP_PLUGIN_DIR. '/menubar-templates'))
@@ -31,7 +35,7 @@ $wpm_options->option_name  	= 'menubar';
 $wpm_options->update_option	= true;
 $wpm_options->function_name	= 'wpm_display_';
 $wpm_options->menu_type   	= 'Menu';
-$wpm_options->wpm_version 	= '5.9.4';
+$wpm_options->wpm_version 	= '6.0';
 
 include_once ('wpm-db.php');
 include_once ('wpm-menu.php');
