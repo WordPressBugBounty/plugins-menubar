@@ -23,17 +23,17 @@ function wpm_help ($menu)
 
 <p><strong>A) If you are using a block theme</strong>, use a <em>shortcode block</em> containing the <em>menubar</em> shortcode:</p>
 
-<p><code>[menubar menu='<?php echo $menu->name; ?>']</code>.</p>
+<p><code>[menubar menu='<?php echo esc_html($menu->name); ?>']</code>.</p>
 
 <p><strong>B) If you are using a classic theme with a page builder</strong>, use a text block containing the <em>menubar</em> shortcode:</p>
 
-<p><code>[menubar menu='<?php echo $menu->name; ?>']</code>.</p>
+<p><code>[menubar menu='<?php echo esc_html($menu->name); ?>']</code>.</p>
 
 <p><strong>C) If you are using a classic theme without a page builder</strong>, you have three choices:</p>
 
 <p><strong>c1)</strong> Insert the following line of code where you wish to display your menu:</p>
 
-<p><code>&lt?php do_action('menubar','<?php echo $menu->name; ?>'); ?></code></p>
+<p><code>&lt?php do_action('menubar','<?php echo esc_html($menu->name); ?>'); ?></code></p>
 
 <p>A good starting place to insert the above line of code could be at the end of the <em>header.php</em> file of your theme. Note that instead of editing your theme you should create a child theme where you can apply your changes.</p>
 
@@ -41,7 +41,7 @@ function wpm_help ($menu)
 
 <p><strong>c3)</strong> Use the <em>menubar</em> shortcode in a post or page, or in a shortcode area of your theme:</p>
 
-<p><code>[menubar menu='<?php echo $menu->name; ?>']</code></p>
+<p><code>[menubar menu='<?php echo esc_html($menu->name); ?>']</code></p>
 <?php
 }
 
@@ -65,7 +65,7 @@ function wpm_list_menu_items ($menuid)
 
 <div class="wrap">
 
-<h2><?php printf(__('Menu Items of: %s', 'menubar'), $menu->name); ?></h2>
+<h2><?php printf(__('Menu Items of: %s', 'menubar'), esc_html($menu->name)); ?></h2>
 
 <table class="widefat">
 
@@ -172,7 +172,7 @@ function wpm_menu_dropdown ($menuid)
 
 	foreach ($menus as $menu) :
 		$selected = ($menu->id == $menuid)? 'selected' : ''; 
-		$out .= "<option value='$menu->id' $selected> $menu->name </option>\n";
+		$out .= "<option value='$menu->id' $selected> ". esc_html($menu->name). " </option>\n";
 	endforeach;
 
 	$out .= "</select>\n";
@@ -235,6 +235,16 @@ function wpm_template_dropdown ($active_template, $echo=true)
 	if ($echo)  echo $out;
 
 	return true;
+}
+
+function wpm_template_exists ($template)
+{
+	global $wpm_options;
+
+	$root = $wpm_options->templates_dir;
+	list ($folder, $file) = wpm_1to2 ($template);
+
+	return file_exists ("$root/$folder/$file");
 }
 
 function wpm_2to1 ($folder, $cfile)
@@ -353,6 +363,7 @@ break;
 case __('Update Menu', 'menubar'):
 
 	if (wpm_read_node ($menuid) === null)  break;
+	if (!wpm_template_exists ($template))  break;
 	check_admin_referer ('updatemenu_' . $menuid);
 
 	$wpm_menu = new stdClass;
@@ -381,6 +392,7 @@ case __('Add New Menu', 'menubar'):
 break;
 case __('Add Menu', 'menubar'):  
 
+	if (!wpm_template_exists ($template))  break;
 	check_admin_referer ('addmenu');
 
 	$wpm_menu = new stdClass;
@@ -513,6 +525,13 @@ $messages[14] = __('Error: item has sub-items!', 'menubar');
 $messages[15] = __('Menubar templates folder <em>wp-content/plugins/'. MENUBAR_TEMPLATES. '</em> not found.', 'menubar');
 $messages[16] = __('No Menubar templates found in <em>wp-content/plugins/'. MENUBAR_TEMPLATES. '</em>.', 'menubar');
 
+$mclass = array ( '',
+	'notice-success', 'notice-success', 'notice-success', 'notice-error',
+	'notice-error',   'notice-success', 'notice-success', 'notice-error',
+	'notice-success', 'notice-error',   'notice-success', 'notice-error',
+	'notice-info',    'notice-error',   'notice-error',   'notice-error',
+	);
+
 if (!$menuid)  $menuid = wpm_get_default_menu ();
 if (!$menuid)  $msg = 13;
 
@@ -522,14 +541,11 @@ if ($missingtp)  $msg = $missingtp + 14;
 ?>
 
 <div class="wrap">
-<div id="icon-plugins" class="icon32">
-<br/>
-</div>
 <h2><?php echo "Menubar $wpm_options->wpm_version"; ?></h2>
-<br/>
+<br />
 
 <?php if ($msg) : ?>
-<div id="message" class="updated fade"><p><?php echo $messages[$msg]; ?></p></div>
+<div id="message" class="notice <?php echo $mclass[$msg]; ?> inline"><p><?php echo $messages[$msg]; ?></p></div>
 <?php endif; ?>
 
 <?php if (!$missingtp) { ?>
@@ -587,4 +603,3 @@ if ($missingtp)  $msg = $missingtp + 14;
 </form>
 
 </div>
-<hr />

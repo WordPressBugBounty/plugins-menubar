@@ -3,8 +3,8 @@ Contributors:       dontdream
 Tags:               menu, menubar, navigation, suckerfish, superfish
 License:            GPLv2 or later
 Requires at least:  6.1
-Tested up to:       7.1
-Stable tag:         6.0
+Tested up to:       7.2
+Stable tag:         6.1
 
 Single and multi-level menus for your WordPress site, styled with customizable menu templates.
 
@@ -34,6 +34,8 @@ Standard installation, see [Installing Plugins](https://wordpress.org/support/ar
 
 == Changelog ==
 
+= 6.1 =
+* Some general updates and hardening for the administration page
 = 6.0 =
 * Removed vulnerability - thanks to *iczdblindman* via patchstack.com
 = 5.9.4 =

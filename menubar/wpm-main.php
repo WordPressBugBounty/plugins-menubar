@@ -3,7 +3,7 @@
 Plugin Name: Menubar
 Plugin URI: https://dontdream.it/menubar/
 Description: Configurable menus with your choice of menu templates.
-Version: 6.0
+Version: 6.1
 Author: Andrea Tarantini
 Author URI: https://dontdream.it/
 License: GPL v2 or later
@@ -35,7 +35,7 @@ $wpm_options->option_name  	= 'menubar';
 $wpm_options->update_option	= true;
 $wpm_options->function_name	= 'wpm_display_';
 $wpm_options->menu_type   	= 'Menu';
-$wpm_options->wpm_version 	= '6.0';
+$wpm_options->wpm_version 	= '6.1';
 
 include_once ('wpm-db.php');
 include_once ('wpm-menu.php');
